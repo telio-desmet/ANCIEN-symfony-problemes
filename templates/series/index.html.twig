@@ -1,0 +1,479 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Jelly-Flix - Vos séries{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .full-width {
+            width: 100%;
+            padding: 0 2rem;
+        }
+
+        .series-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .series-header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .series-header p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .search-section {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px var(--shadow-color);
+            max-width: none;
+            width: 100%;
+        }
+
+        .search-section h2, .search-section p {
+            text-align: center;
+        }
+
+        .search-bar {
+            display: flex;
+            width: 75vw;
+            max-width: 75vw;
+            margin: 1.5rem auto 0;
+        }
+
+        .search-bar form {
+            display: flex;
+            width: 100%;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid var(--glass-border);
+            border-radius: 25px 0 0 25px;
+            background: var(--glass-bg);
+            color: var(--text-color);
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+            transition: var(--transition);
+        }
+
+        .search-bar input:focus {
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1);
+            outline: none;
+        }
+
+        .search-bar button {
+            padding: 12px 30px;
+            border: 2px solid var(--secondary-color);
+            border-left: none;
+            border-radius: 0 25px 25px 0;
+            background: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+        }
+
+        .search-bar button:hover {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        .movies-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .movie-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            transition: var(--transition);
+            box-shadow: 0 5px 15px var(--shadow-color);
+            position: relative;
+        }
+
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px var(--shadow-color);
+            border-color: var(--secondary-color);
+        }
+
+        .movie-poster {
+            width: 100%;
+            height: 400px;
+            background: var(--glass-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            font-size: 3rem;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .movie-poster img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+            background: var(--glass-bg);
+        }
+
+        .movie-poster .placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 1rem;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1), rgba(255, 0, 255, 0.1));
+        }
+
+        .movie-poster .placeholder i {
+            font-size: 4rem;
+            opacity: 0.3;
+        }
+
+        .movie-poster .placeholder span {
+            font-size: 1rem;
+            opacity: 0.5;
+            text-align: center;
+            padding: 0 1rem;
+        }
+
+        .movie-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+
+        .movie-info {
+            padding: 1.5rem;
+        }
+
+        .movie-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--text-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .movie-rating {
+            display: inline-flex;
+            align-items: center;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            gap: 4px;
+        }
+
+        .movie-rating i {
+            font-size: 0.8rem;
+        }
+
+        .movie-meta {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .movie-meta span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .movie-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.6;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .no-movies {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        .category-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+        }
+
+        .category-filters a {
+            text-decoration: none;
+            color: var(--text-color);
+            background: var(--glass-bg);
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .category-filters a:hover {
+            background: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+
+        .category-filters a.active {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            color: white;
+            border-color: var(--accent-color);
+            box-shadow: 0 5px 15px var(--shadow-color);
+        }
+
+        .series-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: center;
+        }
+
+        .series-item {
+            width: 200px;
+            text-align: center;
+        }
+
+        .series-item img {
+            width: 100%;
+            border-radius: 10px;
+        }
+
+        .series-item a {
+            text-decoration: none;
+            color: var(--text-primary);
+            font-weight: bold;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .search-bar {
+                width: 90vw;
+                max-width: 90vw;
+            }
+
+            .series-header h1 {
+                font-size: 2rem;
+            }
+
+            .movies-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1.5rem;
+            }
+
+            .movie-poster {
+                height: 300px;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="full-width">
+        <header class="series-header">
+            <h1>Jelly-Flix</h1>
+            <h3>Series Manager</h3>
+            <hr>
+            <p>Netflix mais sans le budget.</p>
+        </header>
+
+        <!-- Messages flash -->
+        {% for message in app.flashes('success') %}
+            <div style="background: rgba(0, 255, 136, 0.2); border: 1px solid rgba(0, 255, 136, 0.4); color: #00ff88; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                {{ message }}
+            </div>
+        {% endfor %}
+        {% for message in app.flashes('info') %}
+            <div style="background: rgba(0, 212, 255, 0.2); border: 1px solid rgba(0, 212, 255, 0.4); color: #00d4ff; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; text-align: center;">
+                {{ message }}
+            </div>
+        {% endfor %}
+
+        <section class="search-section">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="margin: 0; text-align: left;">Vos séries</h2>
+                    <p style="margin: 0.5rem 0 0 0; text-align: left;">Recherchez et filtrez vos séries préférées</p>
+                </div>
+                <div style="display: flex; gap: 1rem; align-items: center;">
+                    {% if app.user %}
+                        <a href="{{ path('app_profile') }}" style="background: linear-gradient(135deg, var(--secondary-color), var(--accent-color)); color: white; padding: 12px 25px; border-radius: 25px; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 10px; transition: var(--transition); box-shadow: 0 5px 15px var(--shadow-color);">
+                            <i class="fas fa-user"></i> Mon Profil
+                        </a>
+                        <a href="{{ path('app_logout') }}" style="background: linear-gradient(135deg, #6c757d, #343a40); color: white; padding: 12px 25px; border-radius: 25px; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 10px; transition: var(--transition); box-shadow: 0 5px 15px var(--shadow-color);">
+                            <i class="fas fa-sign-out-alt"></i> Déconnexion
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr; gap: 1.5rem;">
+                <!-- Barre de recherche -->
+                <div class="search-bar" style="width: 100%; max-width: 100%;">
+                    <form method="get" action="{{ path('app_series') }}">
+                        <input type="hidden" name="category" value="{{ app.request.get('category') }}">
+                        <input type="text" name="query" placeholder="Rechercher une série..." value="{{ app.request.get('query') }}">
+                        <button type="submit"><i class="fas fa-search"></i> Rechercher</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Filtre par catégorie -->
+            <div class="category-filters">
+                <a href="{{ path('app_series', { query: app.request.get('query') }) }}" class="{{ app.request.get('category') == '' ? 'active' : '' }}">Toutes</a>
+                {% for cat in categories %}
+                    <a href="{{ path('app_series', { category: cat, query: app.request.get('query') }) }}" class="{{ app.request.get('category') == cat ? 'active' : '' }}">{{ cat }}</a>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section>
+            <div class="movies-grid">
+                {% for serie in series %}
+                    <div class="movie-card">
+                        <a href="{{ path('app_series_detail', {id: serie.id}) }}" style="text-decoration: none; color: inherit;">
+                            <div class="movie-poster">
+                                {% if serie.affiche %}
+                                    <img src="{{ serie.affiche }}" alt="{{ serie.nom }}">
+                                {% else %}
+                                    <div class="placeholder">
+                                        <i class="fas fa-film"></i>
+                                        <span>Aucune image disponible</span>
+                                    </div>
+                                {% endif %}
+                                <span class="movie-badge">{{ serie.categorie }}</span>
+                            </div>
+                            <div class="movie-info">
+                                <div class="movie-title">
+                                    <span>{{ serie.nom }}</span>
+                                    <span class="movie-rating">
+                                        <i class="fas fa-star"></i>
+                                        {{ serie.note }}
+                                    </span>
+                                </div>
+                                <div class="movie-meta">
+                                    <span>
+                                        <i class="fas fa-layer-group"></i>
+                                        {{ serie.nombreSaisons }} saison{{ serie.nombreSaisons > 1 ? 's' : '' }}
+                                    </span>
+                                </div>
+                                <div class="movie-description">{{ serie.synopsis }}</div>
+                            </div>
+                        </a>
+
+                        <div style="padding: 0 1.5rem 1.5rem; position: relative; z-index: 10;">
+                            {% if app.user %}
+                                {% if app.user.isFavorite(serie) %}
+                                    <form method="post" action="{{ path('app_favorite_remove', {id: serie.id}) }}" onclick="event.stopPropagation();" style="margin-top: 0;">
+                                        <button type="submit" style="width: 100%; background: linear-gradient(135deg, #ff4444, #cc0000); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <i class="fas fa-heart-broken"></i> Retirer des favoris
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    <form method="post" action="{{ path('app_favorite_add', {id: serie.id}) }}" onclick="event.stopPropagation();" style="margin-top: 0;">
+                                        <button type="submit" style="width: 100%; background: linear-gradient(135deg, var(--secondary-color), var(--accent-color)); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold; transition: var(--transition); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                                            <i class="fas fa-heart"></i> Ajouter aux favoris
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+                                <div style="margin-top: 0; text-align: center; padding: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; font-size: 0.9rem;">
+                                    <a href="{{ path('app_login') }}" style="color: var(--secondary-color); text-decoration: none; font-weight: bold;">Connectez-vous</a> pour ajouter aux favoris
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="no-movies">
+                        <i class="fas fa-search" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                        <p>Aucune série trouvée. Essayez une autre recherche.</p>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section style="display: none;">
+            <div class="series-list">
+                {% for serie in series %}
+                    <div class="series-item">
+                        <a href="{{ path('app_series_detail', {id: serie.id}) }}">
+                            <img src="{{ serie.affiche }}" alt="Affiche de {{ serie.nom }}">
+                            <p>{{ serie.nom }}</p>
+                        </a>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Gérer les erreurs de chargement d'images
+        document.addEventListener('DOMContentLoaded', function() {
+            const images = document.querySelectorAll('.movie-poster img');
+
+            images.forEach(img => {
+                // Ajouter un gestionnaire d'erreur
+                img.addEventListener('error', function() {
+                    const poster = this.parentElement;
+                    this.style.display = 'none';
+
+                    // Créer un placeholder
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'placeholder';
+                    placeholder.innerHTML = `
+                        <i class="fas fa-film"></i>
+                        <span>Image non disponible</span>
+                    `;
+                    poster.insertBefore(placeholder, poster.firstChild);
+                });
+
+                // Vérifier si l'image est déjà en erreur
+                if (!img.complete || img.naturalHeight === 0) {
+                    img.dispatchEvent(new Event('error'));
+                }
+            });
+        });
+    </script>
+{% endblock %}
